@@ -35,10 +35,15 @@ async function subscribe(pub: string): Promise<{ ok: true; endpoint: string } | 
   }
 }
 
-type St = "loading" | "unsupported" | "nokey" | "denied" | "off" | "on";
+type St = "loading" | "ios_home" | "unsupported" | "nokey" | "denied" | "off" | "on";
 
 async function detect(pub: string | null): Promise<{ st: St; endpoint?: string }> {
-  if (!supported()) return { st: "unsupported" };
+  if (!supported()) {
+    // 아이폰·아이패드: 사파리에서 '홈 화면에 추가'한 웹앱으로 열어야 알림이 된다(iOS 16.4+)
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    return { st: ios && !standalone ? "ios_home" : "unsupported" };
+  }
   if (!pub) return { st: "nokey" };
   if (Notification.permission === "denied") return { st: "denied" };
   const sub = await localSub().catch(() => null);
@@ -79,7 +84,19 @@ export function PushToggle({ pub, label }: { pub: string | null; label: string }
     <div className="card text-sm space-y-2">
             <p className="note">{label}</p>
       {st === "loading" && <p className="note">확인 중…</p>}
-      {st === "unsupported" && <p>이 브라우저는 알림을 지원하지 않습니다. 안드로이드 크롬이나 PC 크롬에서 켜 주세요.</p>}
+      {st === "ios_home" && (
+        <div className="space-y-1">
+          <p><b>아이폰은 홈 화면 앱에서만 알림을 받을 수 있습니다.</b></p>
+          <ol className="list-decimal pl-5 space-y-0.5">
+            <li>이 주소를 <b>사파리</b>로 엽니다.</li>
+            <li>아래쪽 공유 버튼(네모에 위 화살표) → <b>홈 화면에 추가</b> → 추가.</li>
+            <li>홈 화면에 생긴 <b>홈디포 출고</b> 아이콘으로 열고, 회사 아이디로 한 번 더 로그인합니다.</li>
+            <li>이 칸에서 <b>알림 받기</b>를 누르고 &lsquo;허용&rsquo;을 누릅니다.</li>
+          </ol>
+          <p className="note">iOS 16.4 이상이 필요합니다(설정 → 일반 → 정보 → iOS 버전).</p>
+        </div>
+      )}
+      {st === "unsupported" && <p>이 브라우저는 알림을 지원하지 않습니다. 아이폰은 iOS 16.4 이상에서 홈 화면 앱으로, 안드로이드·PC는 크롬에서 켜 주세요.</p>}
       {st === "nokey" && <p>알림 준비 중입니다. 알림 키가 아직 등록되지 않았습니다.</p>}
       {st === "denied" && <p>이 브라우저에서 이 사이트 알림이 <b>차단</b>돼 있습니다. 주소창 왼쪽 아이콘 → 사이트 설정 → 알림을 &lsquo;허용&rsquo;으로 바꾼 뒤 이 화면을 새로 고치세요.</p>}
       {st === "off" && <button className="btn pri" disabled={busy} onClick={on}>{busy ? "켜는 중…" : "이 기기에서 알림 받기"}</button>}
@@ -94,7 +111,7 @@ export function PushToggle({ pub, label }: { pub: string | null; label: string }
       <details className="note"><summary className="cursor-pointer">안 뜰 때</summary>
         <ul className="list-disc pl-4 mt-1 space-y-0.5">
           <li>컴퓨터·브라우저마다 따로 켭니다. 다른 컴퓨터에서도 받으려면 거기서 한 번 더 켜세요.</li>
-          <li>휴대폰 설정 → 앱 → Chrome → 알림이 켜져 있어야 합니다.</li>
+          <li>아이폰: 설정 → 알림 → 홈디포 출고가 켜져 있어야 합니다. 안드로이드: 설정 → 앱 → Chrome → 알림.</li>
           <li>&lsquo;방해 금지&rsquo;가 꺼져 있어야 합니다.</li>
         </ul>
       </details>
