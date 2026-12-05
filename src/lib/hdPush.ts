@@ -13,8 +13,8 @@ export async function dispatchHd(): Promise<{ ok: boolean; note: string; alerts:
   if (!list?.length) return { ok: true, note: "보낼 알림 없음", alerts: 0, sent: 0 };
   const subs = await rpc<Sub[]>("hd_subs");
   const payload = list.length === 1
-    ? { title: list[0].title, body: list[0].body || "", url: "/", tag: `hd-${list[0].id}`, sticky: list[0].level !== "amber" }
-    : { title: `홈디포 출고 확인 필요 ${list.length}건`, body: list.slice(0, 4).map((a) => (a.body || a.title).split("\n")[0]).join("\n") + (list.length > 4 ? `\n외 ${list.length - 4}건` : ""), url: "/", tag: `hd-batch-${list[0].id}`, sticky: true };
+    ? { title: list[0].title, body: list[0].body || "", url: "/ship", tag: `hd-${list[0].id}`, sticky: list[0].level !== "amber" }
+    : { title: `홈디포 출고 확인 필요 ${list.length}건`, body: list.slice(0, 4).map((a) => (a.body || a.title).split("\n")[0]).join("\n") + (list.length > 4 ? `\n외 ${list.length - 4}건` : ""), url: "/ship", tag: `hd-batch-${list[0].id}`, sticky: true };
   let sent = 0; const errors: string[] = [];
   await Promise.all((subs || []).map(async (s) => {
     const r = await sendPush(s, payload, vs.v);
@@ -32,7 +32,7 @@ export async function sendTestHd(endpoint: string) {
   const subs = await rpc<Sub[]>("hd_subs");
   const s = (subs || []).find((x) => x.endpoint === endpoint);
   if (!s) return { ok: false, error: "이 브라우저가 등록돼 있지 않습니다. 알림을 다시 눌러 주세요." };
-  const r = await sendPush(s, { title: "홈디포 출고 테스트 알림", body: "이 휴대폰으로 확인 필요 알림이 옵니다.", url: "/", tag: "hd-test" }, vs.v);
+  const r = await sendPush(s, { title: "홈디포 출고 테스트 알림", body: "이 휴대폰으로 확인 필요 알림이 옵니다.", url: "/ship", tag: "hd-test" }, vs.v);
   if (r.gone) await rpc("hd_sub_mark", { p_id: s.id, p_ok: false, p_gone: true, p_error: null });
   return r.ok ? { ok: true } : { ok: false, error: `보내기 실패(${r.status})` };
 }

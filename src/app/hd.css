@@ -53,3 +53,24 @@
 .hd-log li.mail_in::before { background: var(--ok); }
 .hd-log li.ups::before { background: var(--warn); }
 .hd-log li.ticket::before { background: var(--accent-ink); }
+
+/* 아래 탭 바(앱처럼) — 아이폰 홈 막대 영역만큼 띄움 */
+.hd-tabpad { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.hd-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.hd-tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.hd-tabbar a.on { color: #e3660d; }
+@media (min-width: 768px) { .hd-tabbar { left: 50%; right: auto; width: 360px; transform: translateX(-50%); bottom: 14px; border: 1px solid var(--line); border-radius: 18px; padding-bottom: 0; box-shadow: 0 4px 20px rgba(0,0,0,.08); } }
+.hd-top { padding-top: calc(12px + env(safe-area-inset-top)); }
+
+/* 주문 탭 */
+.hd-today { display: flex; flex-direction: column; gap: 4px; }
+.hd-today .big { font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.hd-today .big small { font-size: 18px; font-weight: 700; margin-left: 2px; }
+.hd-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; height: 120px; }
+.hd-bars .b { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; font-size: 10.5px; color: var(--muted); }
+.hd-bars .b i { display: block; width: 100%; max-width: 22px; border-radius: 5px 5px 2px 2px; background: #f6c39b; min-height: 2px; }
+.hd-bars .b.today i { background: #e3660d; }
+.hd-bars .b.today { color: var(--fg); font-weight: 700; }
+.hd-bars .b em { font-style: normal; color: var(--fg-2); font-weight: 600; }
+.hd-ord { display: flex; align-items: center; gap: 8px; padding: 9px 0; font-size: 13px; }
+.hd-day { font-size: 12.5px; font-weight: 700; color: var(--fg-2); padding: 10px 2px 2px; display: flex; gap: 6px; align-items: baseline; }

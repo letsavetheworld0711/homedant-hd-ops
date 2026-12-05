@@ -8,7 +8,7 @@ export type HdPo = {
   po: string; order_date: string | null; ship_by: string | null; items: { sku: string; qty: number }[]; qty: number;
   state: string | null; addr_type: string | null; warehouse: string | null; ship_via: string | null; weight_lb: number | null;
   request: string | null; request_sent_at: string | null; shipped_on: string | null; tracking: string[]; rithum: string | null;
-  invoice: string | null; ups_status: string | null; ups_last_scan: string | null; ups_eta: string | null; delivered_on: string | null;
+  invoice: string | null; ups_status: string | null; ups_last_scan: string | null; ups_eta: string | null; amount: number | null; delivered_on: string | null;
   stage: Stage; flags: HdFlag[]; note: string | null; synced_at: string;
 };
 export type HdRun = { id: number; run_at: string; kind: string; ok: boolean; checks: Record<string, { ok: boolean; msg?: string }>; summary: string | null };
@@ -39,7 +39,7 @@ export async function loadHd(): Promise<Dash | null> {
   const d = await rpc<Dash>("hd_dashboard");
   return {
     ...d,
-    pos: (d.pos || []).map((x) => ({ ...x, weight_lb: x.weight_lb == null ? null : Number(x.weight_lb), flags: x.flags || [], tracking: x.tracking || [] })),
+    pos: (d.pos || []).map((x) => ({ ...x, weight_lb: x.weight_lb == null ? null : Number(x.weight_lb), amount: x.amount == null ? null : Number(x.amount), flags: x.flags || [], tracking: x.tracking || [] })),
   };
 }
 
