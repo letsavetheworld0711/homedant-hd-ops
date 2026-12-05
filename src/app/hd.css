@@ -1,0 +1,55 @@
+/* 홈디포 출고 현황 — 휴대폰 먼저(한 줄 카드), PC에서는 가운데 좁게 */
+.hd { max-width: 720px; margin: 0 auto; }
+.hd-head.bad { border-color: var(--bad); background: var(--bad-soft); }
+.hd-ok { color: var(--ok); }
+.hd-bad { color: var(--bad); }
+.hd-h { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; padding: 4px 2px 0; }
+
+.hd-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hd-kpi { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 10px; border-radius: 12px; background: var(--tile); border: 1px solid var(--line); font-size: 12px; color: var(--fg-2); line-height: 1.25; }
+.hd-kpi b { font-size: 22px; color: var(--fg); line-height: 1.1; }
+.hd-kpi.bad { background: var(--bad-soft); border-color: transparent; }
+.hd-kpi.bad b { color: var(--bad); }
+.hd-kpi.ok b { color: var(--ok); }
+
+.hd-po { padding: 12px 14px; }
+.hd-flag { border-radius: 10px; padding: 7px 10px; font-size: 14px; line-height: 1.4; }
+.hd-flag.red { background: var(--bad-soft); color: var(--bad); }
+.hd-flag.ask { background: var(--accent-soft); color: var(--accent-ink); }
+.hd-flag.amber { background: var(--warn-soft); color: var(--warn); }
+.hd-flag .text-\[13px\] { color: var(--fg-2); }
+
+.hd-trk { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--accent-ink); }
+.hd-trk:hover { background: var(--accent-soft); }
+
+/* 단계 점: 요청 → 출고 → Rithum → 인보이스 → 배송 → 완료 */
+.hd-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+.hd-steps .st { display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
+.hd-steps .st i { width: 100%; height: 5px; border-radius: 3px; background: var(--line); display: block; }
+.hd-steps .st em { font-style: normal; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.hd-steps .st.done i { background: var(--ok); opacity: .55; }
+.hd-steps .st.cur i { background: var(--accent); }
+.hd-steps .st.cur em { color: var(--fg); font-weight: 700; }
+.hd-steps .st.cur.red i { background: var(--bad); }
+.hd-steps .st.cur.amber i { background: var(--warn); }
+.hd-steps .st.cur.ask i { background: var(--accent); }
+
+.hd-fold > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
+.hd-fold > summary::-webkit-details-marker { display: none; }
+.hd-fold[open] > summary .note { visibility: hidden; }
+
+@media (max-width: 420px) {
+  .hd-kpi { padding: 8px; }
+  .hd-kpi b { font-size: 19px; }
+  .hd-kpi span { font-size: 11px; }
+}
+
+/* 주고받은 기록 */
+.hd-ev > summary { margin-top: 2px; }
+.hd-log { list-style: none; margin: 6px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.hd-log li { position: relative; }
+.hd-log li::before { content: ""; position: absolute; left: -15px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.hd-log li.mail_out::before { background: var(--accent); }
+.hd-log li.mail_in::before { background: var(--ok); }
+.hd-log li.ups::before { background: var(--warn); }
+.hd-log li.ticket::before { background: var(--accent-ink); }
