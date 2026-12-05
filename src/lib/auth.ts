@@ -22,6 +22,7 @@ export async function authServer() {
 
 /** 로그인했고 볼 수 있는 사람이면 이메일, 아니면 null */
 export const viewer = cache(async (): Promise<string | null> => {
+  if (process.env.NODE_ENV !== "production" && process.env.HD_MOCK_FILE) return "mock"; // 로컬 화면 확인용
   const { data } = await (await authServer()).auth.getClaims();
   const c = data?.claims as (Record<string, unknown> & { sub?: string; email?: string }) | undefined;
   const email = typeof c?.email === "string" ? c.email.trim().toLowerCase() : "";

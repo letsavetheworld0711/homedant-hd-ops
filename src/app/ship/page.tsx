@@ -173,11 +173,11 @@ function Steps({ p }: { p: HdPo }) {
   );
 }
 
-function FlagLine({ f }: { f: HdFlag }) {
+function FlagLine({ f, hideNext }: { f: HdFlag; hideNext?: boolean }) {
   return (
     <div className={"hd-flag " + f.level}>
       <div className="font-semibold">{f.level === "ask" ? "문의 필요 · " : ""}{f.text}</div>
-      <div className="text-[13px]">→ {f.next}</div>
+      {!hideNext && <div className="text-[13px]">→ {f.next}</div>}
     </div>
   );
 }
@@ -204,7 +204,7 @@ function PoCard({ p, today, compact, inq, ev }: { p: HdPo; today: string; compac
         {late && <span className="pill neg">Ship By 지남</span>}
       </div>
       <Meta p={p} />
-      {p.flags.map((f) => <FlagLine key={f.code} f={f} />)}
+      {p.flags.map((f) => <FlagLine key={f.code} f={f} hideNext={!!inq} />)}
       {inq && <InqLine q={inq} today={today} />}
       {!compact && <Steps p={p} />}
       {(p.ups_status || p.tracking.length > 0) && (

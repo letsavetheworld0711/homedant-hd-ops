@@ -6,6 +6,7 @@ import { authEnv, isInactive, mustChangePassword, accountCenterUrl } from "@/lib
 const VIEWERS = (process.env.HD_VIEWERS || "harv0711@speedrack.kr").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 
 export async function proxy(request: NextRequest) {
+  if (process.env.NODE_ENV !== "production" && process.env.HD_MOCK_FILE) return NextResponse.next({ request }); // 로컬 화면 확인용
   const { url, key } = authEnv();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {

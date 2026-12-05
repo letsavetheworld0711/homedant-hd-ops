@@ -8,7 +8,15 @@ function env() {
   return { url, key, token };
 }
 
+/** 로컬 화면 확인용(개발 서버에서만, 운영 빌드에서는 동작 안 함) */
+export const MOCK = process.env.NODE_ENV !== "production" && !!process.env.HD_MOCK_FILE;
+
 export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  if (MOCK) {
+    const { readFileSync } = await import("fs");
+    if (fn === "hd_dashboard") return JSON.parse(readFileSync(process.env.HD_MOCK_FILE as string, "utf8")) as T;
+    return (fn === "hd_subs" ? [] : null) as T;
+  }
   const { url, key, token } = env();
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await db.rpc(fn, { p_token: token, ...args });
