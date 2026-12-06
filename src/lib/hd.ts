@@ -47,7 +47,7 @@ export async function loadHd(): Promise<Dash | null> {
 export function runStale(lastRunIso: string | null, now = Date.now()) {
   const k = new Date(now + 9 * 3600e3);
   const mins = k.getUTCHours() * 60 + k.getUTCMinutes();
-  const work = k.getUTCDay() >= 1 && k.getUTCDay() <= 5 && mins >= 9 * 60 + 40 && mins <= 18 * 60 + 30;
+  const work = mins >= 9 * 60 + 40 && mins <= 18 * 60 + 30; // 주말도 매시간 작업이 돈다(Dennis 12/6)
   return work && (!lastRunIso || now - new Date(lastRunIso).getTime() > 90 * 60e3);
 }
 
