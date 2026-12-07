@@ -136,3 +136,10 @@
 [id^="po-"] { scroll-margin-top: 16px; }
 @keyframes hdHit { 0% { box-shadow: 0 0 0 3px var(--acc, #f96302); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .hd-hit { animation: hdHit 2.2s ease-out; }
+
+/* 지금 보고 있는 탭 표시 (Dennis 12/7): 회색 칸 + 주황 글씨 + 위쪽 막대 */
+.hd-tabbar { padding-left: 8px; padding-right: 8px; gap: 8px; }
+.hd-tabbar a { position: relative; margin: 5px 0; border-radius: 12px; transition: background .15s; }
+.hd-tabbar a.on { background: #eef0f3; color: #e3660d; font-weight: 800; }
+.hd-tabbar a.on::before { content: ""; position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: #e3660d; }
+.hd-tabbar a:not(.on):active { background: #f4f5f7; }
