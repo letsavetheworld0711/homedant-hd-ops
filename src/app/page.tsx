@@ -1,5 +1,7 @@
 import { loadHd, etToday, type HdPo } from "@/lib/hd";
 import { SignOut } from "@/components/SignOut";
+import { Refresh } from "@/components/Refresh";
+import { Chart14 } from "@/components/Chart14";
 
 export const dynamic = "force-dynamic";
 
@@ -24,13 +26,12 @@ export default async function OrdersPage() {
   const today = etToday();
   const orders = d.pos.filter((p) => p.order_date && p.stage !== "cancelled");
   const on = (day: string) => orders.filter((p) => p.order_date === day);
-  const t = sum(on(today)), y = sum(on(addDays(today, -1)));
+  const t = sum(on(today));
   const week = sum(orders.filter((p) => (p.order_date as string) > addDays(today, -7)));
   const month = sum(orders.filter((p) => (p.order_date as string).slice(0, 7) === today.slice(0, 7)));
   const all = sum(orders);
   const days = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
   const perDay = days.map((day) => ({ day, ...sum(on(day)) }));
-  const maxN = Math.max(1, ...perDay.map((x) => x.n));
   const recentDays = [...new Set(orders.map((p) => p.order_date as string))].sort().reverse().slice(0, 10);
   const lastSync = d.pos.length ? d.pos.reduce((m, p) => (p.synced_at > m ? p.synced_at : m), d.pos[0].synced_at) : null;
 
@@ -40,17 +41,21 @@ export default async function OrdersPage() {
         <div className="flex items-center gap-2">
           <h1 className="text-lg font-bold">주문</h1>
           <span className="flex-1" />
-          <span className="note">미국 동부 {md(today)}({wd(today)})</span>
+          <Refresh />
           <SignOut />
         </div>
         <p className="note mt-1">날짜는 미국 동부 기준이라 한국 오후 2시에 다음 날로 넘어갑니다. 금액은 공급가.</p>
       </section>
 
       <section className="card hd-today">
-        <span className="note">오늘 들어온 주문</span>
-        <div className="big tabular-nums">{t.n}<small>건</small></div>
-        <div className="text-[14px] text-[var(--fg-2)] tabular-nums">수량 {t.qty}개 · {usd2(t.amt)}</div>
-        <div className="note tabular-nums">어제 {md(addDays(today, -1))}: {y.n}건 · {y.qty}개 · {usd2(y.amt)}</div>
+        <div className="l">
+          <div className="d"><b>오늘</b><span className="tabular-nums">{md(today)}({wd(today)})</span></div>
+          <div className="big tabular-nums">{t.n}<small>건</small></div>
+        </div>
+        <div className="r tabular-nums">
+          <div><span>수량</span><b>{t.qty}<small>개</small></b></div>
+          <div><span>금액</span><b>{usd2(t.amt)}</b></div>
+        </div>
       </section>
 
       <div className="hd-kpis" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
@@ -59,27 +64,21 @@ export default async function OrdersPage() {
         <Box l="누적" s={all} />
       </div>
 
-      <section className="card space-y-2">
-        <h2 className="font-semibold text-[14px]">최근 14일 주문 수</h2>
-        <div className="hd-bars" role="img" aria-label="최근 14일 일별 주문 수">
-          {perDay.map((x) => (
-            <div key={x.day} className={"b" + (x.day === today ? " today" : "")} title={`${md(x.day)} ${x.n}건 · ${usd(x.amt)}`}>
-              <em className="tabular-nums">{x.n || ""}</em>
-              <i style={{ height: `${(x.n / maxN) * 80}%` }} />
-              <span>{+x.day.slice(8, 10)}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Chart14 days={perDay} today={today} />
 
       <section className="card">
-        <h2 className="font-semibold text-[14px]">최근 주문</h2>
+        <h2 className="font-semibold text-[15px]">최근 주문</h2>
         {!recentDays.length && <p className="note mt-2">주문이 없습니다.</p>}
         {recentDays.map((day) => {
           const list = on(day).sort((a, b) => a.po.localeCompare(b.po)); const s = sum(list);
           return (
             <div key={day}>
-              <div className="hd-day"><span>{md(day)}({wd(day)}){day === today ? " · 오늘" : ""}</span><span className="note font-normal tabular-nums">{s.n}건 · {usd2(s.amt)}</span></div>
+              <div className={"hd-day" + (day === today ? " today" : "")}>
+                <b className="tabular-nums">{md(day)}<small>({wd(day)})</small></b>
+                {day === today && <span className="pill">오늘</span>}
+                <span className="flex-1" />
+                <span className="tabular-nums">{s.n}건 · {s.qty}개 · {usd2(s.amt)}</span>
+              </div>
               <div className="divide-y divide-[var(--line)]">
                 {list.map((p) => (
                   <div key={p.po} className="hd-ord">

@@ -1,5 +1,6 @@
 import { loadHd, STAGES, stageIdx, runStale, etToday, daysBetween, CHECK_LABEL, type HdPo, type HdFlag, type HdInquiry, type HdRun, type HdEvent } from "@/lib/hd";
 import { SignOut } from "@/components/SignOut";
+import { Refresh } from "@/components/Refresh";
 import { vapidStatus } from "@/lib/webpush";
 import { PushToggle } from "@/components/Push";
 
@@ -40,7 +41,7 @@ export default async function ShipPage() {
         <div className="flex items-center gap-2">
           <h1 className="text-lg font-bold">출고</h1>
           <span className="flex-1" />
-          <span className="note">미국 동부 {md(today)}</span>
+          <Refresh />
           <SignOut />
         </div>
         <RunLine last={last} stale={stale} />
