@@ -2,6 +2,7 @@ import { loadHd, etToday, type HdPo } from "@/lib/hd";
 import { SignOut } from "@/components/SignOut";
 import { Refresh } from "@/components/Refresh";
 import { Chart14 } from "@/components/Chart14";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +82,7 @@ export default async function OrdersPage() {
               </div>
               <div className="divide-y divide-[var(--line)]">
                 {list.map((p) => (
-                  <div key={p.po} className="hd-ord">
+                  <OrdRow key={p.po} p={p}>
                     <div className="min-w-0 flex-1">
                       <div className="flex gap-2 items-baseline"><b className="tabular-nums">{p.po}</b><span className="truncate text-[var(--fg-2)]">{p.items.map((i) => `${i.sku}×${i.qty}`).join(", ")}</span></div>
                       <div className="note">{p.state} · {p.warehouse} 창고{p.addr_type === "Commercial" ? " · Commercial" : ""}</div>
@@ -90,7 +91,7 @@ export default async function OrdersPage() {
                       <div className="tabular-nums">{p.amount != null ? usd2(p.amount) : "-"}</div>
                       <Status p={p} />
                     </div>
-                  </div>
+                  </OrdRow>
                 ))}
               </div>
             </div>
@@ -104,16 +105,24 @@ export default async function OrdersPage() {
 
 function Box({ l, s }: { l: string; s: Sum }) {
   return (
-    <div className="hd-kpi">
-      <b className="tabular-nums">{s.n}<span className="text-[13px] font-semibold">건</span></b>
-      <span>{l}</span>
-      <span className="note tabular-nums">{usd(s.amt)}</span>
+    <div className="hd-kpi hd-box">
+      <span className="t">{l}</span>
+      <b className="tabular-nums">{s.n}<small>건</small></b>
+      <span className="m tabular-nums">{s.qty}개 · {usd(s.amt)}</span>
     </div>
   );
 }
 
+const needsCheck = (p: HdPo) => p.flags.some((f) => f.level === "red" || f.level === "ask");
+
+// 확인 필요 주문은 줄 전체를 눌러 출고 탭의 해당 카드(배송 상세, 무슨 문제인지)로 이동 (Dennis 12/7)
+function OrdRow({ p, children }: { p: HdPo; children: React.ReactNode }) {
+  if (!needsCheck(p)) return <div className="hd-ord">{children}</div>;
+  return <Link href={`/ship#po-${p.po}`} className="hd-ord hd-ord-link" aria-label={`${p.po} 출고 탭에서 확인`}>{children}<span className="hd-chev" aria-hidden>›</span></Link>;
+}
+
 function Status({ p }: { p: HdPo }) {
-  const red = p.flags.some((f) => f.level === "red" || f.level === "ask");
+  const red = needsCheck(p);
   const [label, cls] = p.stage === "delivered" ? ["배송 완료", "pos"] : p.stage === "request" || p.stage === "awaiting" ? ["출고 전", ""] : ["배송 중", ""];
   return <span className={`pill ${red ? "neg" : cls} !text-[11px]`}>{red ? "확인 필요" : label}</span>;
 }

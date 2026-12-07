@@ -3,6 +3,7 @@ import { SignOut } from "@/components/SignOut";
 import { Refresh } from "@/components/Refresh";
 import { vapidStatus } from "@/lib/webpush";
 import { PushToggle } from "@/components/Push";
+import { HashFocus } from "@/components/HashFocus";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export default async function ShipPage() {
 
   return (
     <main className="hd mx-auto w-full max-w-[720px] px-3 md:px-6 hd-top hd-tabpad space-y-3">
+      <HashFocus />
       <section className={"card hd-head" + (stale || (last && !last.ok) ? " bad" : "")}>
         <div className="flex items-center gap-2">
           <h1 className="text-lg font-bold">출고</h1>
@@ -198,7 +200,7 @@ function Meta({ p }: { p: HdPo }) {
 function PoCard({ p, today, compact, inq, ev }: { p: HdPo; today: string; compact?: boolean; inq?: HdInquiry; ev?: HdEvent[] }) {
   const late = p.ship_by && p.ship_by < today && (p.stage === "request" || p.stage === "awaiting");
   return (
-    <article className="card hd-po space-y-2">
+    <article id={`po-${p.po}`} className="card hd-po space-y-2">
       <div className="flex items-baseline gap-2 flex-wrap">
         <b className="text-[15px] tabular-nums">{p.po}</b>
         <span className="text-[13px] text-[var(--fg-2)]">{items(p)}</span>
@@ -225,7 +227,7 @@ function PoRow({ p }: { p: HdPo }) {
   const st = STAGES[stageIdx(p.stage)];
   const took = p.shipped_on && p.delivered_on ? daysBetween(p.shipped_on, p.delivered_on) : null;
   return (
-    <div className="py-2 flex items-center gap-2 text-[13px]">
+    <div id={`po-${p.po}`} className="hd-row py-2 flex items-center gap-2 text-[13px]">
       <div className="min-w-0 flex-1">
         <div className="flex gap-2 items-baseline"><b className="tabular-nums">{p.po}</b><span className="truncate text-[var(--fg-2)]">{items(p)}</span></div>
         <div className="note">{p.state} · {p.stage === "delivered" ? `완료 ${md(p.delivered_on)}${took != null ? ` (${took}일)` : ""}` : `${p.ups_status || st?.label || ""}${p.ups_eta ? ` · 예상 ${md(p.ups_eta)}` : ""}`}</div>
