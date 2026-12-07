@@ -214,8 +214,12 @@ function PoCard({ p, today, compact, inq, ev }: { p: HdPo; today: string; compac
         <div className="text-[13px] flex flex-wrap gap-x-2 gap-y-1 items-center">
           {p.ups_status && <span>UPS: {p.ups_status}{p.ups_last_scan ? <span className="note"> (조회 {md(p.ups_last_scan)})</span> : null}</span>}
           {p.ups_eta && !p.delivered_on && <span className={p.ups_eta < today ? "pill warn" : "pill"}>예상 {md(p.ups_eta)}</span>}
-          {p.tracking.slice(0, 4).map((t) => <a key={t} href={ups(t)} target="_blank" rel="noreferrer" className="hd-trk">{t.slice(-6)}</a>)}
-          {p.tracking.length > 4 && <span className="note">외 {p.tracking.length - 4}개</span>}
+        </div>
+      )}
+      {p.tracking.length > 0 && (
+        <div className="hd-trklist">
+          <span className="note">트래킹 {p.tracking.length}개 · 누르면 UPS 조회</span>
+          <div>{p.tracking.map((t, i) => <a key={t} href={ups(t)} target="_blank" rel="noreferrer" className="hd-trk tabular-nums">{p.tracking.length > 1 ? `${i + 1}. ` : ""}{t}</a>)}</div>
         </div>
       )}
       <EvFold ev={ev} />

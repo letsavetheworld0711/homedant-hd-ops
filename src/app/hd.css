@@ -143,3 +143,8 @@
 .hd-tabbar a.on { background: #eef0f3; color: #e3660d; font-weight: 800; }
 .hd-tabbar a.on::before { content: ""; position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: #e3660d; }
 .hd-tabbar a:not(.on):active { background: #f4f5f7; }
+
+/* 카드에 트래킹 번호 전체 표시 (Dennis 12/7) */
+.hd-trklist { display: grid; gap: 4px; }
+.hd-trklist > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.hd-trklist .hd-trk { font-size: 13px; letter-spacing: .01em; }
