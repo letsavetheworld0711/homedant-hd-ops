@@ -148,3 +148,22 @@
 .hd-trklist { display: grid; gap: 4px; }
 .hd-trklist > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .hd-trklist .hd-trk { font-size: 13px; letter-spacing: .01em; }
+
+/* 재발송 표시 (Dennis 12/10) */
+.hd-reship { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #fff4e5; border: 1.5px solid #f59e0b; font-size: 14px; font-weight: 600; color: #7a3e00; }
+.hd-reship .tag, .hd-tag-reship { background: #e3660d; color: #fff; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+.hd-tag-reship { font-size: 11px; padding: 1px 7px; align-self: center; }
+.hd-pill-reship { background: #e3660d !important; color: #fff !important; }
+/* 주고받은 기록: 날짜별, 한 건씩 칸 */
+.hd-log2 { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.hd-log2 .dh { font-size: 13px; font-weight: 800; color: var(--fg); padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.hd-log2 .it { background: var(--surface-2, #f6f7f9); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border-left: 4px solid var(--line-2, #cfd4da); }
+.hd-log2 .it.mail_out { border-left-color: var(--accent, #2563eb); }
+.hd-log2 .it.mail_in { border-left-color: var(--ok, #16a34a); }
+.hd-log2 .it.ups { border-left-color: var(--warn, #d97706); }
+.hd-log2 .it.ticket { border-left-color: var(--accent-ink, #1e3a8a); }
+.hd-log2 .top { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 12.5px; color: var(--fg-2); }
+.hd-log2 .t { font-weight: 700; color: var(--fg); }
+.hd-log2 .k { font-weight: 700; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
+.hd-log2 .ti { margin-top: 6px; font-size: 14.5px; font-weight: 700; line-height: 1.45; color: var(--fg); }
+.hd-log2 .bd { margin-top: 4px; font-size: 13.5px; line-height: 1.55; color: var(--fg-2); white-space: pre-line; }

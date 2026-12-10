@@ -25,7 +25,8 @@ export default async function ShipPage() {
   const urgent = live.filter((p) => p.flags.some((f) => f.level !== "amber"))
     .sort((a, b) => rank(a) - rank(b) || (a.order_date || "").localeCompare(b.order_date || ""));
   const todo = live.filter((p) => !urgent.includes(p) && p.flags.length);
-  const moving = live.filter((p) => !p.flags.length && p.stage !== "delivered");
+  const reship = live.filter((p) => isReship(p) && p.stage !== "delivered" && !p.flags.some((f) => f.level !== "amber"));
+  const moving = live.filter((p) => !p.flags.length && p.stage !== "delivered" && !reship.includes(p));
   const weekAgo = new Date(Date.parse(today) - 7 * 864e5).toISOString().slice(0, 10);
   const done = live.filter((p) => p.stage === "delivered").sort((a, b) => (b.delivered_on || "").localeCompare(a.delivered_on || ""));
   const doneWeek = done.filter((p) => (p.delivered_on || "") >= weekAgo);
@@ -83,6 +84,13 @@ export default async function ShipPage() {
         <section id="todo" className="space-y-2">
           <h2 className="hd-h">오늘 할 일 <span className="pill warn">{todo.length}</span></h2>
           {todo.map((p) => <PoCard key={p.po} p={p} today={today} compact ev={evBy.get(p.po)} />)}
+        </section>
+      )}
+
+      {reship.length > 0 && (
+        <section id="reship" className="space-y-2">
+          <h2 className="hd-h">재발송 진행 중 <span className="pill hd-pill-reship">{reship.length}</span></h2>
+          {reship.map((p) => <PoCard key={p.po} p={p} today={today} compact inq={inqByPo.get(p.po)} ev={evBy.get(p.po)} />)}
         </section>
       )}
 
@@ -206,6 +214,7 @@ function PoCard({ p, today, compact, inq, ev }: { p: HdPo; today: string; compac
         <span className="text-[13px] text-[var(--fg-2)]">{items(p)}</span>
         {late && <span className="pill neg">Ship By 지남</span>}
       </div>
+      {isReship(p) && <ReshipBanner p={p} />}
       <Meta p={p} />
       {p.flags.map((f) => <FlagLine key={f.code} f={f} hideNext={!!inq} />)}
       {inq && <InqLine q={inq} today={today} />}
@@ -227,16 +236,34 @@ function PoCard({ p, today, compact, inq, ev }: { p: HdPo; today: string; compac
   );
 }
 
+// 재발송 건 (Dennis 12/10): 트래커 비고에 '재발송'이 있으면 재발송으로 보고, 새 트래킹은 마지막 트래킹
+const isReship = (p: HdPo) => /재발송/.test(p.note || "");
+const reshipInfo = (p: HdPo) => {
+  const m = (p.note || "").match(/재발송\s*(\d{1,2}\/\d{1,2})/);
+  return { date: m ? m[1] : "", trk: p.tracking.length > 1 ? p.tracking[p.tracking.length - 1] : p.tracking[0] };
+};
+
+function ReshipBanner({ p }: { p: HdPo }) {
+  const r = reshipInfo(p);
+  return (
+    <div className="hd-reship">
+      <span className="tag">재발송</span>
+      <span>{r.date ? `${r.date} 다시 보냄` : "다시 보내는 중"}</span>
+      {r.trk && <a href={ups(r.trk)} target="_blank" rel="noreferrer" className="hd-trk tabular-nums">새 트래킹 {r.trk}</a>}
+    </div>
+  );
+}
+
 function PoRow({ p }: { p: HdPo }) {
   const st = STAGES[stageIdx(p.stage)];
   const took = p.shipped_on && p.delivered_on ? daysBetween(p.shipped_on, p.delivered_on) : null;
   return (
     <div id={`po-${p.po}`} className="hd-row py-2 flex items-center gap-2 text-[13px]">
       <div className="min-w-0 flex-1">
-        <div className="flex gap-2 items-baseline"><b className="tabular-nums">{p.po}</b><span className="truncate text-[var(--fg-2)]">{items(p)}</span></div>
+        <div className="flex gap-2 items-baseline">{isReship(p) && <span className="hd-tag-reship">재발송</span>}<b className="tabular-nums">{p.po}</b><span className="truncate text-[var(--fg-2)]">{items(p)}</span></div>
         <div className="note">{p.state} · {p.stage === "delivered" ? `완료 ${md(p.delivered_on)}${took != null ? ` (${took}일)` : ""}` : `${p.ups_status || st?.label || ""}${p.ups_eta ? ` · 예상 ${md(p.ups_eta)}` : ""}`}</div>
       </div>
-      {p.tracking[0] && <a href={ups(p.tracking[0])} target="_blank" rel="noreferrer" className="hd-trk shrink-0">UPS</a>}
+      {p.tracking[0] && <a href={ups(p.tracking[p.tracking.length - 1])} target="_blank" rel="noreferrer" className="hd-trk shrink-0">UPS</a>}
     </div>
   );
 }
@@ -281,29 +308,52 @@ function EvFold({ ev }: { ev?: HdEvent[] }) {
   if (!ev?.length) return <div className="note">주고받은 기록 없음</div>;
   return (
     <details className="hd-ev">
-      <summary className="tog">기록 {ev.length} · 마지막 {kst(ev[0].at)}</summary>
+      <summary className="tog">기록 {ev.length} · 마지막 {kst(ev.reduce((m, e) => (e.at > m ? e.at : m), ev[0].at))}</summary>
       <Log ev={ev} />
     </details>
   );
 }
 
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+function dayKey(iso: string) {
+  const d = new Date(new Date(iso).getTime() + 9 * 3600e3);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} (${WD[d.getUTCDay()]})`;
+}
+function hm(iso: string) {
+  const d = new Date(new Date(iso).getTime() + 9 * 3600e3);
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+}
+
+// 주고받은 기록 (Dennis 12/10: 너무 붙어 있어 안 읽힘 → 날짜별로 나누고 한 건씩 칸으로)
 function Log({ ev, showPo }: { ev: HdEvent[]; showPo?: boolean }) {
   if (!ev.length) return <div className="note">기록이 없습니다.</div>;
+  const days: [string, HdEvent[]][] = [];
+  const sorted = [...ev].sort((a, b) => b.at.localeCompare(a.at));   // 최신이 위
+  for (const e of sorted) {
+    const k = dayKey(e.at);
+    if (!days.length || days[days.length - 1][0] !== k) days.push([k, []]);
+    days[days.length - 1][1].push(e);
+  }
   return (
-    <ol className="hd-log">
-      {ev.map((e) => (
-        <li key={e.id} className={e.kind}>
-          <div className="flex gap-1.5 items-baseline flex-wrap">
-            <span className="tabular-nums note">{kst(e.at)}</span>
-            <span className="pill">{KIND[e.kind] || e.kind}</span>
-            {showPo && e.po && <b className="tabular-nums text-[12px]">{e.po}</b>}
-            {e.who && <span className="note">{e.who}</span>}
-          </div>
-          <div className="text-[13px] font-medium">{e.title}</div>
-          {e.body && <div className="text-[12.5px] text-[var(--fg-2)] whitespace-pre-line">{e.body}</div>}
-        </li>
+    <div className="hd-log2">
+      {days.map(([d, list]) => (
+        <div key={d} className="day">
+          <div className="dh">{d} <span className="note">(한국 시간)</span></div>
+          {list.map((e) => (
+            <div key={e.id} className={`it ${e.kind}`}>
+              <div className="top">
+                <span className="t tabular-nums">{hm(e.at)}</span>
+                <span className="k">{KIND[e.kind] || e.kind}</span>
+                {showPo && e.po && <b className="tabular-nums">{e.po}</b>}
+                {e.who && <span className="w">{e.who}</span>}
+              </div>
+              <div className="ti">{e.title}</div>
+              {e.body && <div className="bd">{e.body}</div>}
+            </div>
+          ))}
+        </div>
       ))}
-    </ol>
+    </div>
   );
 }
 
