@@ -167,3 +167,10 @@
 .hd-log2 .k { font-weight: 700; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
 .hd-log2 .ti { margin-top: 6px; font-size: 14.5px; font-weight: 700; line-height: 1.45; color: var(--fg); }
 .hd-log2 .bd { margin-top: 4px; font-size: 13.5px; line-height: 1.55; color: var(--fg-2); white-space: pre-line; }
+
+/* 문의 메모 접기 (12/10) */
+.hd-note { font-size: 13.5px; line-height: 1.5; color: var(--fg-2); }
+.hd-note .lt { color: var(--fg); }
+.hd-note .lb { display: inline-block; font-size: 11px; font-weight: 800; color: #fff; background: var(--fg-2, #555); border-radius: 999px; padding: 0 7px; margin-right: 6px; vertical-align: 1px; }
+.hd-note ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+.hd-note li { list-style: disc; }

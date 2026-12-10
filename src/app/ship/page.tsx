@@ -278,6 +278,25 @@ function InqLine({ q, today }: { q: HdInquiry; today: string }) {
   );
 }
 
+// 문의 메모 (Dennis 12/10: 한 덩어리라 복잡) → 가장 최근 한 줄만 보이고, 나머지는 접어서 한 줄씩
+function NoteFold({ text }: { text: string | null }) {
+  const parts = (text || "").split(/\s+\/\s+/).map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const latest = parts[parts.length - 1];
+  const older = parts.slice(0, -1).reverse();
+  return (
+    <div className="hd-note">
+      <div className="lt"><span className="lb">최근</span>{latest}</div>
+      {older.length > 0 && (
+        <details>
+          <summary className="tog">지난 메모 {older.length}</summary>
+          <ul>{older.map((x, i) => <li key={i}>{x}</li>)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function InqCard({ q, today, ev }: { q: HdInquiry; today: string; ev?: HdEvent[] }) {
   const days = q.asked_on ? daysBetween(q.asked_on, today) : null;
   const draft = q.status === "draft";
@@ -295,7 +314,7 @@ function InqCard({ q, today, ev }: { q: HdInquiry; today: string; ev?: HdEvent[]
         <div className="font-semibold">{draft ? "메일이 아직 임시보관함에 있음" : `답 기다리는 중${days != null ? ` (${days}일째)` : ""}`}</div>
         {q.next_action && <div className="text-[13px]">→ {q.next_action}</div>}
       </div>
-      {q.note && <div className="note">{q.note}</div>}
+      <NoteFold text={q.note} />
       <EvFold ev={ev} />
     </article>
   );
