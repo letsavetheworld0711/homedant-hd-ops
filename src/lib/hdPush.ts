@@ -9,6 +9,9 @@ type Sub = PushSub & { id: string; fail_count: number };
 
 export async function dispatchHd(): Promise<{ ok: boolean; note: string; alerts: number; sent: number }> {
   const vs = vapidStatus(); if (!vs.ok) return { ok: false, note: vs.reason, alerts: 0, sent: 0 };
+  // 밤(한국 22:00~08:00)에는 보내지 않고 쌓아 둔다 → 08:00 첫 발송 때 한 번에 모아서 (Dennis 12/11)
+  const kstHour = (new Date().getUTCHours() + 9) % 24;
+  if (kstHour >= 22 || kstHour < 8) return { ok: true, note: "밤 시간, 아침에 모아서 보냄", alerts: 0, sent: 0 };
   const list = await rpc<Alert[]>("hd_alerts_claim");
   if (!list?.length) return { ok: true, note: "보낼 알림 없음", alerts: 0, sent: 0 };
   const subs = await rpc<Sub[]>("hd_subs");

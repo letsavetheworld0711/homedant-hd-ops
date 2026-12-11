@@ -46,12 +46,10 @@ export async function loadHd(): Promise<Dash | null> {
   };
 }
 
-/** 근무 시간(한국 평일 08:30~18:30)에 매시간 작업이 90분 넘게 안 돌았으면 멈춘 것으로 본다 */
+/** 매시간 작업이 90분 넘게 안 돌았으면 멈춘 것으로 본다 (24시간 운영) */
 export function runStale(lastRunIso: string | null, now = Date.now()) {
-  const k = new Date(now + 9 * 3600e3);
-  const mins = k.getUTCHours() * 60 + k.getUTCMinutes();
-  const work = mins >= 9 * 60 + 40 && mins <= 18 * 60 + 30; // 주말도 매시간 작업이 돈다(Dennis 12/6)
-  return work && (!lastRunIso || now - new Date(lastRunIso).getTime() > 90 * 60e3);
+  // 매시간 작업은 24시간·주말 포함으로 돈다(Dennis 12/6, 12/11)
+  return !lastRunIso || now - new Date(lastRunIso).getTime() > 90 * 60e3;
 }
 
 const DAY = 864e5;

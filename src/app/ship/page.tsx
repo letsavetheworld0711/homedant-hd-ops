@@ -122,7 +122,7 @@ export default async function ShipPage() {
           <PushToggle pub={vs.ok ? vs.v.publicKey : null} label="확인 필요(빨간색)·문의·보낼 고객 문자가 새로 생기면 알림이 옵니다." />
         </div>
       </details>
-      <p className="note px-1">PO 트래커 기준 · 매시간 작업(08:30~17:30)이 끝날 때마다 갱신 · 마지막 갱신 {pos[0] ? kst(pos.reduce((m, p) => (p.synced_at > m ? p.synced_at : m), pos[0].synced_at)) : "-"}</p>
+      <p className="note px-1">PO 트래커 기준 · 매시간 작업(24시간, 매시 30분)이 끝날 때마다 갱신 · 마지막 갱신 {pos[0] ? kst(pos.reduce((m, p) => (p.synced_at > m ? p.synced_at : m), pos[0].synced_at)) : "-"}</p>
     </main>
   );
 }

@@ -98,7 +98,7 @@ export default async function OrdersPage() {
           );
         })}
       </section>
-      <p className="note px-1">PO 트래커 기준 · 매시간 작업(08:30~17:30)이 갱신 · 마지막 갱신 {lastSync ? new Date(lastSync).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "-"}</p>
+      <p className="note px-1">PO 트래커 기준 · 매시간 작업(24시간, 매시 30분)이 갱신 · 마지막 갱신 {lastSync ? new Date(lastSync).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "-"}</p>
     </main>
   );
 }
