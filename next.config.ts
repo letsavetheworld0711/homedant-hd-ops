@@ -14,6 +14,9 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
   poweredByHeader: false,
+  // 탭 전환 속도: 한 번 본 탭(또는 미리 불러온 탭)은 60초 동안 휴대폰에 둔 것을 바로 보여 준다.
+  // 데이터는 매시간 갱신이라 충분히 새것. 새로고침 버튼·앱 복귀 시 자동 새로고침은 그대로 서버에서 새로 읽는다.
+  experimental: { staleTimes: { dynamic: 60, static: 60 } },
   env: {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ""),
   },

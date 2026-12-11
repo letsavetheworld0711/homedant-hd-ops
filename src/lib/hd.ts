@@ -35,8 +35,11 @@ type Dash = { pos: HdPo[]; runs: HdRun[]; inquiries: HdInquiry[]; events: HdEven
 
 /** 화면에 필요한 것 전부 — 볼 수 없는 사람이면 아무것도 읽지 않는다 */
 export async function loadHd(): Promise<Dash | null> {
+  // 로그인 확인과 DB 읽기를 동시에 시작(왕복 한 번 절약). 볼 수 없는 사람이면 읽은 것은 버리고 아무것도 돌려주지 않는다.
+  const data = rpc<Dash>("hd_dashboard");
+  data.catch(() => {}); // 확인 실패로 버릴 때 처리 안 된 에러가 남지 않게
   if (!(await viewer())) return null;
-  const d = await rpc<Dash>("hd_dashboard");
+  const d = await data;
   return {
     ...d,
     pos: (d.pos || []).map((x) => ({ ...x, weight_lb: x.weight_lb == null ? null : Number(x.weight_lb), amount: x.amount == null ? null : Number(x.amount), flags: x.flags || [], tracking: x.tracking || [] })),
